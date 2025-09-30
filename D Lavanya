@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Manager with Progress Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #f4f4f9;
+    }
+    h1 {
+      color: #333;
+    }
+    input {
+      padding: 8px;
+      width: 200px;
+    }
+    button {
+      padding: 8px 12px;
+      margin-left: 5px;
+      cursor: pointer;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    li {
+      margin: 8px 0;
+      background: #fff;
+      padding: 8px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .delete-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      background: darkred;
+    }
+    #progress-bar {
+      width: 100%;
+      background: #ddd;
+      height: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #28a745;
+      text-align: center;
+      color: white;
+      font-size: 12px;
+      line-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Task Manager</h1>
+  
+  <input id="taskInput" type="text" placeholder="Enter new task">
+  <button onclick="addTask()">Add Task</button>
+
+  <ul id="taskList"></ul>
+  
+  <div id="progress-bar">
+    <div id="progress-fill">0%</div>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      if (input.value.trim() === "") return;
+
+      tasks.push({ text: input.value, completed: false });
+      input.value = "";
+      renderTasks();
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      tasks.forEach((task, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>
+            <input type="checkbox" ${task.completed ? "checked" : ""} onclick="toggleTask(${i})">
+            <span style="text-decoration:${task.completed ? "line-through" : "none"}">
+              ${task.text}
+            </span>
+          </span>
+          <button class="delete-btn" onclick="deleteTask(${i})">❌</button>
+        `;
+        list.appendChild(li);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const completed = tasks.filter(t => t.completed).length;
+      const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+      const fill = document.getElementById("progress-fill");
+      fill.style.width = progress + "%";
+      fill.textContent = progress + "%";
+    }
+  </script>
+</body>
+</html>
